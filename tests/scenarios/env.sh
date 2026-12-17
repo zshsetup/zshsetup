@@ -214,6 +214,14 @@ check "__link_startup_files links .zshenv" test "$(readlink "$startup_home/home/
 check "__link_startup_files backs up a hand-written .zshenv" grep -q hand-written "$startup_home/home/.zshenv.pre-zshsetup"
 check "__link_startup_files keeps the link of .zshrc" test "$(readlink "$startup_home/home/.zshrc")" = "$startup_home/zshsetup/.zshrc"
 
+# install.sh runs bin/zshsetup from a temp dir before $ZSHSETUP_HOME is cloned, so .zshrc reads
+# .zshenv only from next to itself
+fresh_home="$(mktemp -d)"
+copy_tree "$fresh_home/download"
+out="$(env -u ZSH_CUSTOM HOME="$fresh_home/home" ZSHSETUP_DISABLE_HOMEBREW=1 \
+  zsh -fc "ZSHSETUP_LIB=1 . '$fresh_home/download/.zshrc'" </dev/null 2>&1)"
+check "a fresh install reads .zshenv next to .zshrc" test -z "$out"
+
 # __pull_quietly loads a submodule that the pull added, which git pull alone leaves out; the test
 # needs git, which bare images lack
 command -v git >/dev/null 2>&1 || check "git installs for the submodule test" pmg install git

@@ -620,11 +620,14 @@ __fallback_term() {
 # after the install of Homebrew; typeset -U moves the entries to the front instead of duplicating
 # shellcheck disable=SC2296,SC2298
 __init_zshsetup_env() {
+  # read again from where it was read first, as $ZSHSETUP_HOME is not cloned yet during the install
+  local zshenv="$ZSHSETUP_HOME/.zshenv"
   if [[ -z "$ZSH_CUSTOM" ]]; then
-    . "${${(%):-%x}:A:h}/.zshenv" || return 1
+    zshenv="${${(%):-%x}:A:h}/.zshenv"
+    . "$zshenv" || return 1
   fi
   __install_homebrew
-  . "$ZSHSETUP_HOME/.zshenv" || return 1
+  . "$zshenv" || return 1
   if [[ -f /opt/homebrew/bin/brew ]]; then
     alias homebrewupdate='brew update; brew upgrade --formulae --yes && brew cu --yes && cd /opt/homebrew && git stash pop &>/dev/null || true && cd -'
   fi
