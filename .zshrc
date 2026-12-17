@@ -618,7 +618,7 @@ __fallback_term() {
 # the environment is then read again, after /etc/zprofile and /etc/zshrc of macOS, whose path_helper
 # moves the system directories in front of those of zshsetup, Homebrew, and the toolchains, and
 # after the install of Homebrew; typeset -U moves the entries to the front instead of duplicating
-# shellcheck disable=SC2296,SC2298
+# shellcheck disable=SC1090,SC2296,SC2298
 __init_zshsetup_env() {
   # read again from where it was read first, as $ZSHSETUP_HOME is not cloned yet during the install
   local zshenv="$ZSHSETUP_HOME/.zshenv"
