@@ -15,7 +15,8 @@ $(zshrc_function __package_manager)"
 apt_lists() { find /var/lib/apt/lists -maxdepth 1 -type f ! -name lock | head -n 1; }
 
 # curl from the OS manager brings its certificates, and nothing lands in ~/.local/bin
-check "the image has no apt lists" test -z "$(apt_lists)"
+# some images ship apt lists, e.g. debian:stable-slim
+find /var/lib/apt/lists -maxdepth 1 -type f ! -name lock -delete
 check "curl installs with ZSHSETUP_CHOICE_CURL=os" env ZSHSETUP_CHOICE_CURL=os zsh -c "$functions
 __package_manager curl && __clean_metadata"
 check "curl comes from apt" apt_installed curl
